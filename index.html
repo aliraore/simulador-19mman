@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador · Dirección Financiera</title>
+<meta name="claude:search" content="Simulador de examen tipo test de Dirección Financiera, asignatura de complementos formativos de un máster. Se responde a 40 preguntas de cuatro opciones con cuenta atrás de 60 minutos y al final se ve la nota sobre 10, el desglose por tema y la respuesta correcta con su apartado del manual. Parecido a un examen de práctica o banco de preguntas tipo test.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--mute:light-dark(#545a61,#9fb0b2);--rule:light-dark(#d9dde0,#26363a);--panel:light-dark(#f1f6f6,#132024);--teal:light-dark(#0b5d63,#4fb3b9);--tealbg:light-dark(#0b5d63,#0f4a4f);--onteal:#ffffff;--ok:light-dark(#11703f,#5fd296);--bad:light-dark(#b3261e,#ff8a80);--flag:light-dark(#9a5b00,#f2b54a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3.4vw,32px)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--tealbg);color:var(--onteal)}
+.top p{max-width:62ch;margin:.7em 0 0;opacity:.92}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+.facts div{border-left:2px solid rgba(255,255,255,.5);padding-left:12px}
+.facts b{display:block;font-family:Georgia,"Times New Roman",serif;font-size:28px;font-weight:400;line-height:1.1}
+.facts span{font-size:14px;opacity:.85}
+.courses{display:grid;gap:20px}
+.course{border:1px solid var(--rule);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+.course .code{color:var(--mute);font-size:14px}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}
+.tl li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule);padding:4px 0}
+.tl li span:last-child{color:var(--mute);white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.b{min-height:44px;padding:10px 18px;border-radius:4px;border:1px solid var(--teal);background:var(--teal);color:var(--bg);font-weight:600}
+.b.alt{background:transparent;color:var(--teal)}
+.b:disabled{opacity:.45;cursor:default}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--mute)}
+.opts label{display:flex;align-items:center;gap:8px;min-height:44px}
+.opts input{width:20px;height:20px;accent-color:var(--teal)}
+.hist{font-size:14px;color:var(--mute)}
+.hist b{color:var(--ink);font-weight:600}
+.note{font-size:14px;color:var(--mute);max-width:75ch}
+.note p{margin:.5em 0}
+/* exam */
+.bar{position:sticky;top:0;z-index:5;background:var(--tealbg);color:var(--onteal);display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.bar .t{font-variant-numeric:tabular-nums;font-size:24px;font-family:Georgia,"Times New Roman",serif}
+.bar .t.low{color:#ffd2cc}
+.bar .grow{flex:1}
+.bar .b{background:#fff;color:#0b5d63;border-color:#fff}
+.bar .b.alt{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:start}
+@media(max-width:820px){.ex{grid-template-columns:minmax(0,1fr)}}
+.qn{color:var(--mute);font-size:14px;margin-bottom:6px}
+.qt{font-family:Georgia,"Times New Roman",serif;font-size:clamp(20px,2.6vw,25px);line-height:1.3;margin:0 0 18px}
+.ch{display:grid;gap:10px}
+.ch button{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:12px 14px;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink)}
+.ch button .l{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--mute);display:grid;place-items:center;font-weight:600;font-size:14px}
+.ch button[aria-pressed=true]{border-color:var(--teal);background:var(--panel);box-shadow:inset 3px 0 0 var(--teal)}
+.ch button[aria-pressed=true] .l{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.grid button{min-height:40px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.grid button.a{background:var(--panel);border-color:var(--teal)}
+.grid button.f{box-shadow:inset 0 -3px 0 var(--flag)}
+.grid button.c{outline:2px solid var(--ink);outline-offset:1px}
+.side{position:sticky;top:76px;display:grid;gap:12px}
+.side small{color:var(--mute)}
+/* result */
+.score{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end}
+.big{font-family:Georgia,"Times New Roman",serif;font-size:clamp(56px,10vw,96px);line-height:1}
+.pass{font-weight:600}
+.pass.y{color:var(--ok)}.pass.n{color:var(--bad)}
+.tb{display:grid;gap:10px}
+.tr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+@media(max-width:560px){.tr{grid-template-columns:minmax(0,1fr) 4.5em}.tr .trk{grid-column:1/-1;order:3}}
+.trk{height:12px;background:var(--panel);border-radius:6px;overflow:hidden}
+.trk i{display:block;height:100%;background:var(--teal)}
+.trk i.w{background:var(--bad)}
+.tr span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.rev{display:grid;gap:14px}
+.it{border:1px solid var(--rule);border-left:4px solid var(--bad);border-radius:4px;padding:14px 16px}
+.it.blank{border-left-color:var(--flag)}
+.it h3{font-size:18px;line-height:1.35;margin:4px 0 10px}
+.it p{margin:.35em 0;font-size:15px}
+.it .k{color:var(--mute);font-size:14px}
+.it .y{color:var(--ok);font-weight:600}
+.it .n{color:var(--bad)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:20}
+.dlg>div{background:var(--bg);color:var(--ink);border-radius:6px;padding:24px;max-width:440px;width:100%;display:grid;gap:14px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="home">
+  <header class="band top">
+    <div class="wrap">
+      <h1>Simulador de examen · Dirección Financiera</h1>
+      <p>Exámenes de práctica de Dirección Financiera (19MMAN, complemento formativo) con el mismo formato que el examen final de VIU y preguntas sacadas solo del manual de la asignatura. Al terminar ves tu nota, el desglose por tema y el apartado del manual de cada fallo.</p>
+      <div class="facts">
+        <div><b>40</b><span>preguntas tipo test</span></div>
+        <div><b>4</b><span>opciones, una correcta</span></div>
+        <div><b>60 min</b><span>de tiempo</span></div>
+        <div><b>5 / 10</b><span>para aprobar el examen</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap" style="display:grid;gap:24px">
+      <div class="opts">
+        <label><input type="checkbox" id="optPen"> Restar 1/3 de acierto por cada error</label>
+        <label><input type="checkbox" id="optFb"> Mostrar la respuesta al momento (solo en práctica)</label>
+      </div>
+      <div class="courses" id="courses"></div>
+      <div class="note">
+        <p><b>Formato.</b> Según la guía docente de octubre de 2026, el examen final son 40 preguntas tipo test con 4 opciones, 60 minutos, un solo intento y SMOWL. Vale el 50 % de la nota y necesitas al menos un 5 en el examen y otro 5 en las pruebas aplicativas. La primera convocatoria cierra el 10 de enero de 2027 a las 23:59 (hora de España) y la segunda va del 11 de enero al 14 de febrero de 2027.</p>
+        <p><b>Lo que he supuesto.</b> La guía no dice si los errores restan. Por defecto no restan; marca la casilla de arriba si quieres practicar con penalización. Cada simulacro reparte las 40 preguntas entre todos los temas en proporción al banco, y las opciones cambian de orden cada vez.</p>
+        <p><b>Fuente.</b> Manual «Dirección financiera», edición 2026 (el mismo PDF que hay ahora en el aula). El módulo interactivo (SCORM) no está incluido.</p>
+        <p>Las preguntas están elaboradas a partir del manual de la asignatura y pueden contener errores. No reemplaza el material del curso ni anticipa las preguntas del examen real.</p>
+      </div>
+      <p class="note foot">Material de estudio no oficial · Elaborado por Alex Matías Lira Orellana · No asociado a VIU</p>
+    </div>
+  </section>
+</section>
+
+<section id="exam" hidden>
+  <div class="bar">
+    <span id="exName"></span>
+    <span class="grow"></span>
+    <span class="t" id="timer" aria-live="off"></span>
+    <button class="b alt" id="btnQuit" type="button">Salir</button>
+    <button class="b" id="btnSubmit" type="button">Entregar</button>
+  </div>
+  <div class="band">
+    <div class="wrap ex">
+      <div>
+        <div class="qn" id="qNum"></div>
+        <p class="qt" id="qText"></p>
+        <div class="ch" id="choices"></div>
+        <div id="fb" class="it" style="margin-top:16px" hidden></div>
+        <div class="nav">
+          <button class="b alt" id="btnPrev" type="button">Anterior</button>
+          <button class="b alt" id="btnFlag" type="button">Marcar para revisar</button>
+          <button class="b" id="btnNext" type="button">Siguiente</button>
+        </div>
+      </div>
+      <aside class="side">
+        <small id="progress"></small>
+        <div class="grid" id="qGrid"></div>
+        <small>Las casillas con raya inferior están marcadas para revisar.</small>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <header class="band top">
+    <div class="wrap score">
+      <div>
+        <div id="rCourse" style="opacity:.9"></div>
+        <div class="big" id="rScore"></div>
+      </div>
+      <div style="display:grid;gap:4px">
+        <div class="pass" id="rPass"></div>
+        <div id="rDetail" style="opacity:.9"></div>
+      </div>
+    </div>
+  </header>
+  <section class="band">
+    <div class="wrap" style="display:grid;gap:28px">
+      <div style="display:grid;gap:14px">
+        <h2 id="rWeak"></h2>
+        <div class="tb" id="rTopics"></div>
+      </div>
+      <div class="btns">
+        <button class="b" id="btnRetryWrong" type="button">Repasar las falladas</button>
+        <button class="b alt" id="btnAgain" type="button">Otro simulacro</button>
+        <button class="b alt" id="btnHome" type="button">Volver al inicio</button>
+      </div>
+      <div style="display:grid;gap:14px">
+        <h2>Revisión</h2>
+        <div class="tabs" id="rTabs">
+          <button type="button" data-f="bad" aria-pressed="true">Fallos y en blanco</button>
+          <button type="button" data-f="all" aria-pressed="false">Todas</button>
+        </div>
+        <div class="rev" id="rList"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<div class="dlg" id="dlg" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="dlgT">
+    <h2 id="dlgT" style="font-size:24px"></h2>
+    <p id="dlgP" style="margin:0"></p>
+    <div class="btns"><button class="b alt" id="dlgNo" type="button">Seguir</button><button class="b" id="dlgYes" type="button">Sí</button></div>
+  </div>
+</div>
+
+<script>
+// Dirección Financiera (19MMAN). Fuente: Manual de la asignatura "Dirección financiera", ed. 2026 (el PDF de Recursos de aprendizaje del aula).
+// Cada pregunta: [tema, enunciado, correcta, incorrecta, incorrecta, incorrecta, apartado del manual, explicación]
+window.BANK_DF = {
+  "id": "df",
+  "name": "Dirección Financiera",
+  "code": "19MMAN",
+  "source": "Manual «Dirección financiera» (ed. 2026, Recursos de aprendizaje del aula)",
+  "topics": {
+    "1": "T1 · Contenido y alcance",
+    "2": "T2 · La decisión de inversión",
+    "3": "T3 · Criterios de valoración",
+    "4": "T4 · Selección y ordenación de proyectos",
+    "5": "T5 · Impuestos e inflación",
+    "6": "T6 · Riesgo y decisiones",
+    "7": "T7 · Activo no corriente y corriente",
+    "8": "T8 · Financiación de la empresa"
+  },
+  "q": [
+[1, "La Economía Financiera es la rama de la economía que estudia…", "Cómo asignan los sujetos sus recursos en el tiempo y en un entorno incierto", "Cómo se elabora y presenta la información contable para los usuarios externos", "Cómo se forman los precios de los bienes en los mercados competitivos", "Cómo se reparte la renta nacional entre los distintos factores productivos", "1.1", "El manual la define por la asignación de recursos en el tiempo y bajo incertidumbre, con énfasis en organizaciones y mercados."],
+[1, "¿Cuál de estas NO es una de las áreas que engloba la Economía Financiera según el manual?", "Contabilidad de costes", "Mercados e intermediarios financieros", "Inversión financiera", "Dirección financiera", "1.1", "Las tres áreas citadas son mercados e intermediarios financieros, inversión financiera y dirección financiera."],
+[1, "La función básica del director financiero consiste en…", "Financiar las inversiones de modo que su rentabilidad supere el coste de los recursos", "Elaborar el presupuesto comercial y fijar los precios de venta de los productos", "Maximizar el volumen de ventas aunque para ello aumente el riesgo de la empresa", "Llevar la contabilidad oficial y presentar cada año las cuentas anuales", "1.1", "Su papel es lograr que la rentabilidad de las inversiones supere el coste de financiarlas, con la combinación rentabilidad-riesgo que piden los propietarios."],
+[1, "Las decisiones tácticas del director financiero se dirigen sobre todo a…", "Gestionar el día a día para atender las necesidades de efectivo", "Decidir qué grandes inversiones realizar y cómo financiarlas a largo plazo", "Fijar la misión, la visión y los objetivos generales de la empresa", "Elegir la forma jurídica de la sociedad y su estructura de propiedad", "1.1", "El manual distingue decisiones estratégicas (qué invertir y cómo financiarlo) y tácticas (gestión diaria del circulante o activo corriente)."],
+[1, "La maximización de beneficios como objetivo debe matizarse con dos factores fundamentales:", "La temporalidad y el riesgo", "La inflación y los impuestos", "La liquidez y la solvencia", "El tamaño y el sector", "1.2", "Renunciar a beneficios presentes por ganancias futuras hace que el tiempo y el riesgo sean cruciales."],
+[1, "Según el manual, hoy el objetivo financiero predominante de la empresa es…", "La creación de valor: maximizar el valor de mercado de la empresa", "Maximizar el beneficio contable que se obtiene en cada ejercicio", "Minimizar los costes de producción a corto plazo en todos los casos", "Repartir cada año el máximo dividendo posible a los accionistas", "1.2", "La creación de valor supera a la maximización del beneficio contable, que es de corto plazo e influenciable."],
+[1, "En una empresa que cotiza en Bolsa, el valor más objetivo de la empresa es…", "El de sus acciones, y el acierto de las decisiones se mide por la cotización", "El valor contable de su patrimonio neto según el último balance", "El importe de su cifra de negocios en el último ejercicio cerrado y auditado", "El valor de liquidación de sus activos si cesara su actividad", "1.2", "Para las cotizadas, el valor de referencia es la cotización de sus acciones."],
+[1, "La función de financiación de la empresa…", "Origina entradas de dinero por los recursos captados del exterior y constituye el pasivo", "Origina salidas de dinero por la compra de maquinaria, instalaciones y materias primas", "Recoge la gestión del inventario y de los saldos de clientes", "Se limita a decidir el reparto de dividendos", "1.3", "La función de inversión origina salidas de dinero; la de financiación, entradas por recursos captados, que forman el pasivo."],
+[2, "Según el manual, invertir consiste en…", "Renunciar a una satisfacción inmediata y cierta a cambio de beneficios futuros", "Adquirir activos financieros que tengan liquidez inmediata en el mercado secundario", "Reducir el endeudamiento de la empresa para mejorar su solvencia", "Comprar al contado en lugar de a crédito para obtener descuentos", "2.1", "Esa es la definición del tema 2: renuncia presente y cierta frente a beneficios futuros esperados."],
+[2, "La duración temporal (n) de la inversión principal se toma como…", "La menor de su vida física, su vida comercial y su vida tecnológica", "La mayor de su vida física, su vida comercial y su vida tecnológica", "La media de las tres estimaciones de vida", "Siempre la vida fiscal fijada en las tablas de amortización", "2.2", "Al ser difícil de fijar a priori, se toma la menor de las tres estimaciones."],
+[2, "El flujo neto de caja (FNC) de un periodo se calcula como…", "Cobros del periodo menos pagos del periodo", "Ingresos del periodo menos costes del periodo", "Beneficio neto más dividendos", "Activo corriente menos pasivo corriente", "2.2", "El FNC se define con cobros y pagos (entradas y salidas efectivas), no con ingresos y costes."],
+[2, "Entre los pagos de un proyecto de inversión NO se incluyen…", "Los gastos financieros ni la devolución del principal de los préstamos", "Los pagos de mano de obra directa ligados a la producción", "Los pagos de materias primas consumidas en cada periodo", "Los pagos de mantenimiento y reparación del equipo principal durante toda su vida", "2.2", "Los pagos (−Pj) excluyen los gastos financieros y la devolución de préstamos pedidos para la inversión."],
+[2, "Una inversión es «simple» cuando…", "Todos sus FNC son positivos salvo el desembolso inicial", "Tiene un único flujo de caja al final del horizonte", "Sus FNC alternan signos positivos y negativos", "Su duración es inferior a un año", "2.3", "Clasificación según el signo de los FNC: simples (solo el desembolso negativo) y no simples."],
+[2, "Dos inversiones son sustitutivas cuando…", "La realización de una dificulta o impide la realización de la otra", "La realización de una facilita la consecución de la otra en el mismo periodo", "Ambas tienen el mismo desembolso inicial", "Una es a corto plazo y la otra a largo plazo", "2.3", "Según las relaciones entre inversiones: complementarias, sustitutivas e independientes."],
+[2, "Una inversión cuya finalidad es incrementar la capacidad productiva para atender más demanda es una inversión…", "De expansión", "De renovación", "Estratégica", "En la línea de producto", "2.3", "Las de renovación sustituyen equipos; las de expansión aumentan la capacidad."],
+[2, "Se invierten 1.000 € durante 2 años al 3 % anual con capitalización compuesta. ¿Qué capital se obtiene?", "1.060,90 €", "1.060,00 €", "1.030,00 €", "1.092,73 €", "2.4", "Cn = C0·(1+i)^n = 1.000 · 1,03² = 1.060,90 €. Es el ejemplo del propio manual."],
+[2, "¿Cuál es el valor actual de 1.210 € que se cobrarán dentro de 2 años si el tipo de descuento es el 10 %?", "1.000 €", "1.100 €", "1.089 €", "968 €", "2.4", "C0 = Cn·(1+i)^−n = 1.210 / 1,21 = 1.000 €."],
+[2, "La financiación propia, según el manual…", "Carece de coste explícito, pero tiene un coste implícito o de oportunidad", "Tiene siempre un coste explícito mayor que el de la deuda bancaria a largo plazo", "No tiene ningún tipo de coste, ni explícito ni de oportunidad", "Solo tiene coste si la empresa decide repartir dividendos ese año", "2.5", "La financiación propia no tiene coste explícito, pero sí un coste de oportunidad que puede ser elevado."],
+[2, "Conocer el coste de capital le sirve a la empresa para…", "Aceptar solo las inversiones cuya rentabilidad supere el coste de capital", "Calcular el impuesto sobre sociedades que corresponde a cada ejercicio económico", "Fijar el precio de venta de sus productos a partir de los costes", "Determinar la vida útil de sus equipos a efectos de amortización", "2.5", "Su doble utilidad: diseñar la estructura financiera óptima y discriminar entre alternativas de inversión."],
+[2, "Una empresa tiene fondos propios de 600 y deuda de 400 (valores de mercado). Ke = 10 %, Kd = 5 % y t = 25 %. ¿Cuál es su WACC?", "7,5 %", "8,0 %", "7,0 %", "9,0 %", "2.5", "WACC = (E/V)·Ke + (D/V)·Kd·(1−t) = 0,6·10 % + 0,4·5 %·0,75 = 6 % + 1,5 % = 7,5 %."],
+[2, "En la fórmula del WACC, el factor (1 − t) que multiplica al coste de la deuda recoge…", "El escudo fiscal: los intereses son deducibles, así que la deuda cuesta menos", "La prima de riesgo que el mercado exige a las acciones de la empresa sobre el activo libre", "El efecto de la inflación esperada sobre el coste real de la deuda", "El coste de oportunidad de los fondos propios después de impuestos", "2.5", "Como los intereses son fiscalmente deducibles, el coste efectivo de la deuda es Kd·(1−t)."],
+[2, "Con el CAPM, si Rf = 3 %, β = 1,2 y la rentabilidad esperada del mercado es 8 %, el coste de los fondos propios es…", "9,0 %", "9,6 %", "12,6 %", "6,0 %", "2.5", "Ke = Rf + β·(Rm − Rf) = 3 % + 1,2·5 % = 9 %."],
+[3, "Los métodos estáticos o aproximados de valoración de inversiones se caracterizan porque…", "Valoran igual todos los FNC, sin importar cuándo se generan", "Actualizan todos los FNC al coste de capital medio ponderado", "Solo pueden aplicarse a proyectos de inversión no simples", "Incorporan siempre una prima por el riesgo del proyecto", "3.1", "No tienen en cuenta el factor tiempo ni el coste de oportunidad del dinero."],
+[3, "¿Cuál de estos es un método dinámico de valoración de inversiones?", "El valor actual neto (VAN)", "El plazo de recuperación simple", "El FNC total por unidad monetaria comprometida", "El FNC medio anual por unidad monetaria comprometida", "3.1", "Los dinámicos (VAN, TIR, plazo de recuperación descontado, IR dinámico) tienen en cuenta cuándo se obtienen los FNC."],
+[3, "Según el índice de rentabilidad estático (FNC total / desembolso), solo interesa la inversión si el índice es…", "Mayor que 1", "Mayor que 0", "Menor que 1", "Igual al coste de capital", "3.2", "Si es menor que la unidad, los FNC no permiten recuperar el desembolso inicial."],
+[3, "Un inconveniente del criterio del plazo de recuperación es que…", "No considera los FNC posteriores al plazo ni el momento en que se generan", "Exige conocer de antemano la tasa de reinversión de los flujos", "Solo puede calcularse cuando todos los FNC son constantes", "Da preferencia a los proyectos de mayor duración y menor liquidez, aunque sean menos rentables", "3.2", "Mide la liquidez, pero ignora los flujos posteriores y el valor temporal del dinero."],
+[3, "Un proyecto exige 10.000 € y genera FNC constantes de 2.500 € al año. ¿Cuál es su plazo de recuperación?", "4 años", "2,5 años", "5 años", "25 años", "3.2", "Con FNC constantes, PR = D / FNC = 10.000 / 2.500 = 4 años."],
+[3, "Un proyecto tiene D = 1.000, FNC1 = 660 y FNC2 = 605, con k = 10 %. ¿Cuál es su VAN?", "100", "265", "0", "165", "3.3", "VAN = −1.000 + 660/1,1 + 605/1,1² = −1.000 + 600 + 500 = 100."],
+[3, "El VAN es una medida de…", "La rentabilidad absoluta neta del proyecto", "La rentabilidad relativa bruta anual del proyecto", "La liquidez del proyecto", "El riesgo del proyecto", "3.3", "El VAN mide rentabilidad absoluta; la TIR, rentabilidad relativa."],
+[3, "¿Cuál es un inconveniente del criterio VAN señalado en el manual?", "La dificultad para fijar la tasa de descuento con la que actualizar los FNC", "Que no tiene en cuenta los distintos vencimientos de los FNC de cada uno de los periodos", "Que su cálculo es muy complejo", "Que solo vale para proyectos de un periodo", "3.3", "También supone que los FNC se reinvierten a k, lo que solo ocurriría en un mercado perfecto."],
+[3, "La tasa interna de rentabilidad (TIR) es…", "El tipo de descuento que hace igual a cero el VAN", "El coste medio ponderado del capital de la empresa", "El tipo de interés de la deuda del proyecto", "El cociente entre FNC y desembolso inicial", "3.4", "Es la tasa r que iguala a cero el VAN del proyecto."],
+[3, "Según el criterio TIR, un proyecto se acepta cuando…", "La TIR (r) es mayor que el coste de capital (k)", "La TIR es mayor que cero", "La TIR es menor que el coste de capital", "La TIR coincide exactamente con la tasa de inflación media prevista", "3.4", "Si r > k se acepta; si r < k se rechaza."],
+[3, "Un proyecto exige 1.000 € hoy y devuelve 1.150 € dentro de un año. ¿Cuál es su TIR?", "15 %", "1,5 %", "11,5 %", "13 %", "3.4", "−1.000 + 1.150/(1+r) = 0 → 1 + r = 1,15 → r = 15 %."],
+[3, "El manual advierte que el criterio TIR no debe usarse para valorar…", "Proyectos de inversión no simples", "Proyectos con FNC constantes", "Proyectos de duración ilimitada", "Proyectos homogéneos", "3.4", "En proyectos no simples la ecuación puede dar varias soluciones y la TIR deja de ser fiable."],
+[3, "La TIR modificada (TIRM) resuelve dos inconvenientes de la TIR porque…", "Reinvierte a una tasa realista y evita el problema de las TIR múltiples", "Ignora el desembolso inicial y así simplifica mucho el cálculo", "Usa ingresos y costes en lugar de cobros y pagos de cada periodo", "Incluye automáticamente la inflación y los impuestos del proyecto en cada uno de los flujos", "3.4", "Reinvierte los flujos positivos normalmente al coste de capital y evita varias TIR en proyectos no simples."],
+[3, "El plazo de recuperación descontado es…", "Los periodos que tardan los FNC actualizados en recuperar el desembolso", "El plazo de recuperación simple multiplicado por el factor (1 + k)", "El periodo en el que el VAN acumulado del proyecto alcanza su máximo", "El tiempo que tarda la TIR del proyecto en igualar al coste de capital", "3.5", "Se actualizan los FNC y se van sumando hasta recuperar D."],
+[3, "Si el índice de rentabilidad dinámico (IRd) es mayor que 1…", "Se acepta el proyecto y su VAN también es positivo", "Se rechaza el proyecto aunque su VAN sea positivo", "El proyecto es indiferente y su VAN es nulo", "La TIR es necesariamente menor que el coste de capital", "3.5", "IRd > 1 equivale a VAN > 0; IRd = 1, VAN nulo; IRd < 1, VAN negativo."],
+[3, "En Excel (en español), el VAN se calcula con la función…", "VNA", "TIR", "PAGO", "TIRM", "3.5", "El manual indica VNA para el VAN, TIR para la TIR y TIRM para la TIR modificada."],
+[4, "Dos proyectos son homogéneos cuando tienen…", "La misma duración y el mismo desembolso inicial", "La misma TIR y el mismo coste de capital", "El mismo VAN y el mismo plazo de recuperación", "Los mismos FNC en todos y cada uno de los periodos", "4.1", "Es la definición que da el tema 4."],
+[4, "En inversiones simples, VAN y TIR…", "Coinciden al aceptar o rechazar, pero pueden ordenar los proyectos distinto", "Llevan siempre a la misma ordenación de varios proyectos, sean o no homogéneos entre sí", "Llevan a decisiones de aceptación o rechazo opuestas", "No pueden aplicarse porque exigen proyectos no simples", "4.1", "Coinciden en aceptar o rechazar; al jerarquizar varios proyectos pueden discrepar."],
+[4, "Representado el VAN de un proyecto simple en función de k, la curva…", "Es decreciente y corta el eje de abscisas en k = r", "Es creciente y corta el eje de abscisas en k = 0", "Es constante, sea cual sea el valor de k", "Alcanza su valor máximo justo cuando k = r", "4.1", "Para k altos el VAN es negativo, para k bajos positivo, y se anula en k = r."],
+[4, "La tasa de Fisher es…", "La tasa de descuento que iguala el VAN de dos proyectos", "La tasa que iguala a cero el VAN de un único proyecto de inversión", "El tipo de interés real libre de inflación", "La tasa de reinversión de los FNC", "4.3", "Es la intersección de las curvas de VAN de dos proyectos; sirve para resolver discrepancias VAN-TIR."],
+[4, "Con una única intersección de Fisher, si 0 < k < rf…", "VAN y TIR dan ordenaciones jerárquicas diferentes", "VAN y TIR dan siempre la misma ordenación jerárquica de los proyectos", "Los dos proyectos tienen VAN negativo", "Los dos proyectos tienen la misma TIR", "4.3", "Por debajo de la tasa de Fisher los criterios discrepan; entre rf y min(rA, rB) coinciden."],
+[4, "La discrepancia entre VAN y TIR al ordenar proyectos puede deberse a que…", "Cada criterio supone una tasa de reinversión distinta de los FNC", "El VAN no tiene en cuenta el momento en que se generan los flujos", "La TIR ignora el desembolso inicial de los dos proyectos", "Ambos criterios usan el mismo coste de capital como referencia", "4.3", "El VAN supone reinversión al coste de capital; la TIR, a la propia TIR."],
+[4, "Para que VAN y TIR den la misma ordenación, el manual propone calcular…", "El VAN global y la TIR global, con la misma tasa de reinversión", "El plazo de recuperación descontado de cada uno de los proyectos", "El índice de rentabilidad estático de cada uno de los proyectos", "El VAN sin descontar, es decir, con un coste de capital nulo", "4.3", "Si los FNC se reinvierten a la misma tasa en ambos criterios, la ordenación coincide."],
+[4, "Ante dos proyectos no homogéneos (distinta duración o desembolso), la solución propuesta es…", "Homogeneizarlos antes de compararlos", "Elegir siempre el de mayor TIR", "Elegir siempre el de menor desembolso", "Comparar solo sus plazos de recuperación", "4.4", "Se transforma el proyecto de menor duración o de menor desembolso para hacerlos comparables."],
+[4, "Si dos proyectos tienen la misma duración pero DA > DB, para homogeneizarlos…", "Se suma a B un proyecto B* por la diferencia de desembolsos, reinvertida a tr", "Se reduce el desembolso de A hasta igualarlo exactamente al de B", "Se alarga la duración de B hasta igualar su VAN con el de A", "Se descuenta el proyecto A a una tasa mayor que la del proyecto B para compensar la diferencia", "4.4", "Caso 2: se calcula el VAN de B+B*, siendo B* la inversión del diferencial DA − DB."],
+[5, "La ecuación de Fisher que relaciona tipos e inflación es…", "(1 + iN) = (1 + i)·(1 + g)", "iN = i − g", "(1 + i) = (1 + iN)·(1 + g)", "iN = i · g", "5.1", "iN es el tipo nominal, i el real y g la inflación; la aproximación iN ≈ i + g vale si son pequeños."],
+[5, "Si el tipo de interés real es el 2 % y la inflación esperada el 3 %, el tipo nominal según la ecuación de Fisher es…", "5,06 %", "5,00 %", "6,00 %", "1,00 %", "5.1", "(1,02 · 1,03) − 1 = 0,0506 → 5,06 % (la aproximación daría 5 %)."],
+[5, "Cuando la cuantía de los FNC es independiente de la inflación (fijada por contrato), la inflación…", "Reduce la rentabilidad absoluta y relativa de la inversión", "No afecta en absoluto a la rentabilidad del proyecto, ni absoluta ni relativa", "Aumenta el VAN del proyecto en términos reales", "Solo afecta al importe del desembolso inicial", "5.1", "Se cobran los mismos importes, pero su valor real actualizado es menor."],
+[5, "Si la elasticidad de los FNC respecto a la inflación (Ef) es mayor que 1…", "La inflación afecta favorablemente a la inversión", "La inflación afecta negativamente a la inversión", "La inflación no afecta a la decisión", "El proyecto debe rechazarse", "5.1", "Ef > 1 favorable; Ef < 1 desfavorable; Ef = 1 sin efecto."],
+[5, "Si la elasticidad de los cobros (Ec) es menor que la de los pagos (Ep), la inflación…", "Incide negativamente sobre la inversión", "Incide favorablemente sobre la inversión", "No tiene efecto sobre la inversión", "Solo afecta al coste de capital", "5.1", "Con Ec > Ep la inflación mejora la rentabilidad; con Ec < Ep la empeora."],
+[5, "El impuesto sobre el beneficio de un proyecto se calcula sobre…", "La base imponible: ingresos menos costes del periodo", "Los cobros menos los pagos efectivos del periodo", "El desembolso inicial realizado en el proyecto", "Los FNC del periodo antes de deducir la amortización", "5.2", "El impuesto grava el beneficio, por lo que obliga a usar el criterio de devengo."],
+[5, "Un equipo de 100.000 € se amortiza linealmente en 5 años y el tipo impositivo es el 25 %. ¿Cuál es el ahorro fiscal anual por amortización?", "5.000 €", "20.000 €", "25.000 €", "4.000 €", "5.3", "Escudo fiscal = t·D/n = 0,25 · 100.000/5 = 5.000 € al año."],
+[5, "Según el manual, el tipo general del Impuesto sobre Sociedades en España es…", "25 %", "15 %", "30 %", "21 %", "5.3", "Hay tipos reducidos para entidades de reducida dimensión, microempresas y de nueva creación."],
+[5, "Al estimar los FNC de un proyecto se utilizan…", "Cobros y pagos (criterio de caja)", "Ingresos y gastos (criterio de devengo)", "Solo los ingresos previstos", "El beneficio contable", "5.4", "Se usa el criterio de caja; el devengo solo se emplea para calcular el impuesto."],
+[5, "El coste de una encuesta de mercado ya realizada antes de decidir el proyecto…", "No se incluye en los FNC: no cambia se acepte o no el proyecto", "Debe incluirse como parte del desembolso inicial del proyecto", "Debe repartirse a partes iguales entre todos los FNC", "Debe incluirse en el FNC del último año del proyecto", "5.4", "Los FNC son incrementales: lo que no depende de aceptar el proyecto no se computa."],
+[5, "Un inmovilizado que ya es propiedad de la empresa y se usará en el proyecto…", "Se incluye, con su amortización y, si se vende, su variación patrimonial", "No se incluye porque ya está pagado y no supone ningún desembolso", "Solo se incluye si la empresa lo compró durante el último año", "Se incluye por su valor de reposición, sin tener en cuenta su amortización", "5.4", "Todo el inmovilizado que use el proyecto se incluye, sea propio o adquirido."],
+[6, "La diferencia entre riesgo e incertidumbre, según el manual, es que…", "En el riesgo las probabilidades son objetivas; en la incertidumbre, subjetivas", "En el riesgo no se conocen cuáles son los estados de la naturaleza", "En la incertidumbre las probabilidades son objetivas y en el riesgo subjetivas", "No existe diferencia: el manual los usa como sinónimos", "6.1", "Las objetivas se deducen de cálculos o datos históricos; las subjetivas de la experiencia o intuición del decisor."],
+[6, "La situación de incertidumbre total se da cuando…", "Hay varios estados posibles y se desconoce su probabilidad", "Las magnitudes de la inversión solo presentan un estado", "Se conocen los estados posibles y su probabilidad", "El proyecto no genera flujos de caja en ningún estado", "6.1", "Certeza: un estado; incertidumbre media (riesgo): probabilidades conocidas; incertidumbre total: desconocidas."],
+[6, "Con el método de la tasa de descuento ajustada al riesgo, si k = 6 % y la prima por riesgo es del 4 %, la tasa a aplicar es…", "10 %", "6 %", "2 %", "24 %", "6.2", "s = k + p = 6 % + 4 % = 10 %."],
+[6, "El principal inconveniente del método de la prima por riesgo es…", "Fijar la prima, algo subjetivo y con mucha arbitrariedad", "Que no permite calcular la TIR del proyecto ajustada", "Que aumenta el VAN del proyecto al incluir el riesgo", "Que solo puede aplicarse a proyectos sin ningún riesgo", "6.2", "La prima depende de la apreciación personal del inversor."],
+[6, "En el método de los equivalentes de certeza, el coeficiente α que multiplica cada FNC…", "Está entre 0 y 1 y es menor cuanto más arriesgado es el flujo", "Es siempre mayor que 1 para compensar el riesgo del flujo", "Es el mismo para todos los flujos del proyecto", "Coincide con la prima por riesgo que exige el mercado", "6.2", "Cuanto más arriesgado es un FNC, menos vale para el inversor y menor es α."],
+[6, "Con el criterio esperanza-varianza, entre dos inversiones con el mismo VAN esperado se elige…", "La de menor varianza (menor riesgo)", "La de mayor varianza", "La de mayor duración", "Cualquiera, porque son indiferentes", "6.3", "Entre igual VAN medio, menor riesgo; entre igual varianza, mayor VAN medio."],
+[6, "Si los FNC de un proyecto son independientes entre sí, la varianza del VAN es…", "La suma de las varianzas de cada flujo por el cuadrado de su factor de descuento", "El cuadrado de la suma de las desviaciones típicas de todos los flujos", "Cero, porque los riesgos de los distintos periodos se compensan entre sí al ser independientes", "La varianza del desembolso inicial, ya que los FNC no aportan riesgo", "6.3", "Con FNC perfectamente correlacionados se usa la expresión con las desviaciones típicas; los casos intermedios combinan ambas."],
+[6, "El análisis de sensibilidad busca…", "Cuánto puede variar cada magnitud sin que el VAN deje de ser positivo", "La probabilidad exacta de que se presente cada estado de la naturaleza", "La tasa de Fisher que iguala el VAN de dos proyectos alternativos", "El plazo de recuperación descontado ante distintos tipos de interés", "6.4", "Se estudia la variación de D, de cada FNC y de k por separado."],
+[6, "Según el manual, el análisis de sensibilidad conviene complementarlo con…", "El análisis de escenarios y los diagramas de tornado", "El plazo de recuperación simple y el índice de rentabilidad", "La tasa de Fisher y el VAN global de los proyectos", "El método MAPI y el modelo de Miller-Orr", "6.4", "El análisis de sensibilidad cambia una variable cada vez; los escenarios combinan variables y el tornado las ordena por impacto."],
+[6, "En el proceso de decisión, la fase en que se elaboran las alternativas para resolver el problema es la fase de…", "Diseño", "Inteligencia", "Elección", "Ejecución", "6.5", "Fases: inteligencia (identificar), diseño (alternativas), elección y ejecución con revisión."],
+[6, "Las decisiones estratégicas en la empresa…", "Las toma el nivel superior, afectan a toda la empresa y no son reversibles", "Son repetitivas, afectan a parte de una función y se ven a corto plazo", "Las toman los mandos intermedios, son reversibles y se ven a medio plazo", "Afectan solo a un departamento y se revisan cada semana", "6.5", "Las tácticas son reversibles y de medio plazo; las operativas, repetitivas y de corto plazo."],
+[6, "En situación de riesgo, el criterio que se aplica a la matriz de decisión es…", "El valor monetario esperado (VME) de cada alternativa", "El criterio pesimista sobre el peor resultado", "El criterio de Laplace, asignando probabilidades iguales a cada estado", "El mejor resultado posible de cada alternativa", "6.5", "Con probabilidades conocidas se calcula el VME de cada alternativa."],
+[6, "La alternativa A da 100 con probabilidad 0,6 y −20 con probabilidad 0,4. ¿Cuál es su VME?", "52", "80", "60", "40", "6.5", "VME = 0,6·100 + 0,4·(−20) = 60 − 8 = 52."],
+[6, "En incertidumbre total, el criterio de Laplace consiste en…", "Dar igual probabilidad a cada estado y elegir la alternativa de mayor VME", "Elegir la alternativa con el mejor resultado en el peor de los casos", "Elegir la alternativa con el mejor resultado en el mejor de los casos", "Elegir la alternativa que minimiza el máximo coste de oportunidad", "6.5", "El pesimista mira el peor caso y el optimista el mejor caso de cada estrategia."],
+[6, "En un árbol de decisión, el VME de los nudos aleatorios se calcula…", "De derecha a izquierda, empezando por los más próximos a los resultados", "De izquierda a derecha, empezando por la primera decisión del árbol", "Solo en el nudo inicial, multiplicando todas las probabilidades", "Sumando todos los resultados finales sin tener en cuenta probabilidades", "6.6", "Se calcula hacia atrás y se elige la alternativa que maximiza el VME (o lo minimiza si son costes)."],
+[6, "Las opciones reales permiten…", "Valorar la flexibilidad (diferir, ampliar, reducir o abandonar) que el VAN ignora", "Eliminar por completo el riesgo de un proyecto de inversión real", "Calcular el coste medio ponderado del capital a valores de mercado", "Sustituir la estimación de los flujos de caja por los precios de opciones financieras cotizadas", "6.6", "Son una extensión del VAN y de los árboles de decisión, útiles con alta incertidumbre."],
+[7, "Cuando una empresa elige entre bienes de equipo que se irán renovando, debe elegir el que tenga mayor…", "Valor de la cadena de renovaciones (VCR)", "VAN de un solo equipo aislado", "Vida física estimada", "Valor residual del equipo al final de su vida útil", "7.1", "Las inversiones en ANC deben analizarse como cadenas de inversiones, no como hechos aislados."],
+[7, "El equipo A tiene VAN de 25.000 € y vida de 16 años; el B, VAN de 15.000 € y vida de 8 años. Según el ejemplo del manual (k = 5 %), conviene…", "El equipo B, porque renovándolo a los 8 años la cadena da más VAN", "El equipo A, porque su VAN es mayor y dura el doble", "Cualquiera de los dos, porque a lo largo de 16 años los dos equipos resultan indiferentes", "Ninguno, porque ambos tienen un VAN demasiado bajo", "7.1", "15.000 + 15.000/1,05⁸ ≈ 25.153 €, más que los 25.000 € de A en los mismos 16 años."],
+[7, "La vida económica de un equipo es…", "La que hace máximo su valor actual", "El tiempo que puede funcionar normalmente", "La vida fijada en las tablas fiscales", "El tiempo hasta que su valor residual es cero", "7.2", "La vida útil es una estimación del funcionamiento normal; la económica, la que maximiza el valor actual."],
+[7, "El modelo simple de retiro supone que…", "La empresa tiene la misma duración que el equipo", "El equipo se repone por otros idénticos indefinidamente", "Hay progreso tecnológico entre reposiciones", "El valor residual es constante", "7.2", "Es poco realista: al retirar el equipo la empresa se liquida."],
+[7, "El método MAPI o del mínimo adverso fija la duración óptima de un equipo equilibrando…", "La inferioridad de servicio frente a modelos nuevos y las cuotas de amortización", "El VAN y la TIR del equipo durante toda su vida útil estimada", "Los cobros y los pagos de cada año de funcionamiento del equipo", "El coste de capital de la empresa y la tasa de inflación prevista para todo el periodo de uso", "7.2", "Cuanto más se usa, más inferioridad de servicio; cuanto menos, mayores cuotas de amortización (Terborgh, 1949)."],
+[7, "Entre los costes de los inventarios, el coste de renovación corresponde a…", "Los gastos de cada pedido (tramitación, transporte, control), casi todos fijos", "El alquiler de naves, los seguros y el mantenimiento del almacén donde se guardan las existencias", "El precio de compra de la mercancía o el coste de fabricarla", "Las pérdidas por obsolescencia y el coste de ruptura de stock", "7.3.1", "El coste de posesión incluye almacenamiento, seguros, obsolescencia y ruptura de stock."],
+[7, "Con el modelo EOQ (Wilson), si la demanda anual es 2.000 uds., el coste por pedido 50 € y el de posesión 5 €/ud./año, el lote óptimo es…", "200 unidades", "400 unidades", "100 unidades", "40.000 unidades", "7.3.1", "Q* = √(2·D·S/H) = √(2·2.000·50/5) = √40.000 = 200."],
+[7, "De los tres motivos para mantener liquidez, el que ocupa la primera posición en importancia es el motivo…", "De transacción", "De precaución", "De especulación", "Fiscal", "7.3.2", "Transacción para pagar la actividad corriente, precaución para eventualidades, especulación para oportunidades."],
+[7, "El periodo medio de maduración (PMM) es…", "El tiempo que tarda en volver a caja el dinero salido para la explotación", "El plazo medio de devolución de los préstamos de la empresa", "El tiempo que tarda en amortizarse por completo el inmovilizado de la empresa según las tablas", "El plazo medio que la empresa tarda en pagar a sus proveedores", "7.3.2", "PMM = L1 + L2 + L3 + L4 (aprovisionamiento, producción, venta y cobro)."],
+[7, "Aprovisionamiento 30 días, producción 20, venta 15 y cobro 45. Si el periodo medio de pago a proveedores es de 40 días, el PMM financiero es…", "70 días", "110 días", "150 días", "40 días", "7.3.2", "PMM económico = 30+20+15+45 = 110; PMM financiero = 110 − 40 = 70 días."],
+[7, "En el cálculo del PMM, L4 es…", "El periodo medio de cobro a clientes", "El periodo medio de aprovisionamiento", "El periodo medio de producción", "El periodo medio de venta", "7.3.2", "L4 se obtiene a partir de r4 = ventas anuales a precio de venta / saldo medio de clientes."],
+[7, "El modelo de Miller-Orr para la tesorería se caracteriza por…", "Incorporar la incertidumbre de los flujos fijando límites superior e inferior", "Tratar la caja como un lote económico con pagos regulares y ciertos a lo largo del año", "Eliminar la necesidad de mantener un saldo mínimo de tesorería", "Aplicarse solo a empresas comerciales sin proceso de producción", "7.3.2", "El de Baumol trata la tesorería como un lote económico con pagos regulares y ciertos."],
+[7, "Conceder a un cliente 60 días para pagar una máquina equivale financieramente a…", "Concederle un préstamo al 0 % durante dos meses", "Recibir del cliente un préstamo a dos meses", "Hacer un descuento comercial sobre la factura", "Realizar una inversión en activo no corriente", "7.3.3", "Por eso los saldos de clientes son inversiones de la empresa en activo corriente."],
+[8, "Las fuentes de financiación que tienen un vencimiento concertado para su devolución se denominan…", "Exigible", "No exigible", "Recursos propios", "Autofinanciación", "8.1", "El no exigible lo forman los recursos de los propietarios, sin plazo de devolución."],
+[8, "La autofinanciación de mantenimiento está formada por…", "Las amortizaciones y las provisiones", "Las reservas de la empresa", "Las ampliaciones de capital social", "Los préstamos bancarios a largo plazo", "8.2.1", "La de enriquecimiento la forman las reservas."],
+[8, "Cuanto mayor sea el dividendo repartido en el periodo…", "Menor será la autofinanciación", "Mayor será la autofinanciación", "Mayor será el endeudamiento a corto plazo", "Menor será el coste de la deuda", "8.2.1", "La autofinanciación está muy condicionada por la política de dividendos."],
+[8, "Según el manual, la autofinanciación…", "No tiene coste explícito, pero sí un coste de oportunidad igual a Ke", "Es gratuita, por lo que en el cálculo del WACC debe descontarse a un tipo del 0 %", "Tiene exactamente el mismo coste que la deuda bancaria", "Solo tiene coste en las empresas que cotizan en Bolsa", "8.2.1", "Tratarla como gratuita infravaloraría la tasa de descuento y llevaría a aceptar proyectos que no crean valor."],
+[8, "Un inconveniente de la autofinanciación es que…", "Traslada más riesgo a los accionistas que el endeudamiento", "Reduce la autonomía de la empresa frente a los bancos", "Es una fuente de financiación a corto plazo", "Dificulta la negociación con las entidades financieras", "8.2.1", "Además, al no tener coste explícito puede inducir errores en las tasas de actualización."],
+[8, "Según la teoría de la jerarquía de preferencias (pecking order), la empresa prefiere financiarse…", "Primero autofinanciación, después deuda y por último ampliación de capital", "Primero ampliación de capital, después deuda y por último autofinanciación", "Primero deuda a corto plazo, después deuda a largo y por último capital", "Siempre con la fuente de menor plazo y coste explícito disponible", "8.2", "La teoría del trade-off, en cambio, equilibra el ahorro fiscal de la deuda con el riesgo de insolvencia."],
+[8, "Como regla básica de solvencia, los recursos permanentes deben financiar…", "El inmovilizado y el activo corriente no financiado con deudas a corto", "Solo el activo corriente, nunca el inmovilizado", "Únicamente las existencias de materias primas", "Los gastos corrientes de explotación del ejercicio y las existencias de seguridad", "8.2.2", "Cuanto mayor es el endeudamiento, menor es la autonomía financiera."],
+[8, "La financiación espontánea del activo corriente…", "Surge de las relaciones con proveedores, trabajadores, etc., que difieren pagos", "Procede siempre de préstamos y pólizas de crédito bancarias", "Es la ampliación de capital que se hace con cargo a reservas", "Solo existe en las empresas que cotizan en mercados regulados y emiten pagarés propios", "8.3", "Si no cubre toda la inversión en circulante, hay que planificar el resto con financiación onerosa."],
+[8, "El objetivo del endeudamiento a corto plazo es…", "Cubrir lo que falte a la financiación espontánea, al mínimo coste", "Financiar todas las inversiones en inmovilizado de la empresa", "Sustituir por completo la financiación espontánea del circulante", "Aumentar el dividendo que se reparte a los accionistas", "8.3", "Se cuantifican las necesidades de circulante, la financiación espontánea y la diferencia a cubrir."],
+[8, "El servicio por el que una empresa transfiere sus derechos de cobro sobre clientes a una entidad especializada para anticipar su cobro es el…", "Factoring", "Confirming", "Renting", "Descuento de certificaciones", "Glosario", "El confirming gestiona los pagos a proveedores; el renting es un alquiler de bienes muebles."],
+[8, "El confirming es…", "Un servicio que gestiona los pagos a proveedores, que pueden cobrar antes", "La cesión de los cobros a clientes a una entidad financiera que asume la gestión del cobro", "Un alquiler de bienes muebles a largo plazo con cuota fija", "Un descubierto pactado en la cuenta corriente de la empresa", "Glosario", "Es un servicio de gestión de pagos, no de deudas."],
+[8, "Para financiar deuda de pymes, el manual menciona el mercado…", "MARF", "BME Growth", "Next Generation EU", "Crowdfunding", "8.3", "BME Growth (antes MAB) es para acciones de empresas en crecimiento; MARF, para deuda de pymes."]
+  ]
+};
+</script>
+<script>
+{
+const BANKS = { df: window.BANK_DF };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = 'ABCD';
+const MODES = {
+  exam: { n: 40, min: 60, label: 'Simulacro de examen' },
+  quick: { n: 15, min: 20, label: 'Práctica corta' }
+};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let S = null; // current session state
+let tick = null;
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// pick n question indices, spread across topics in proportion to bank size
+function draw(bank, n, pool) {
+  const idx = pool || bank.q.map((_, i) => i);
+  if (idx.length <= n) return shuffle(idx);
+  const by = {};
+  idx.forEach(i => (by[bank.q[i][0]] ||= []).push(i));
+  const ts = Object.keys(by);
+  const quota = {}; let used = 0;
+  ts.forEach(t => { quota[t] = Math.floor(n * by[t].length / idx.length); used += quota[t]; });
+  shuffle(ts).sort((a, b) => (n * by[b].length / idx.length % 1) - (n * by[a].length / idx.length % 1))
+    .forEach(t => { if (used < n && quota[t] < by[t].length) { quota[t]++; used++; } });
+  let out = [];
+  ts.forEach(t => { out = out.concat(shuffle(by[t]).slice(0, quota[t])); });
+  return shuffle(out);
+}
+
+function start(bankId, mode, pool) {
+  const bank = BANKS[bankId], m = MODES[mode];
+  const qs = draw(bank, pool ? Math.min(pool.length, 40) : m.n, pool);
+  const mins = pool ? Math.max(5, Math.round(qs.length * 1.5)) : m.min;
+  S = {
+    bank: bankId, mode: pool ? 'review' : mode,
+    pen: $('optPen').checked, fb: $('optFb').checked && (mode !== 'exam' || !!pool),
+    items: qs.map(i => ({ i, order: shuffle([0, 1, 2, 3]), pick: null, flag: false })),
+    cur: 0, end: Date.now() + mins * 60000, mins, done: false
+  };
+  save(); show('exam'); renderQ(); runTimer();
+}
+
+function save() { store.set('cfsim-df.cur', S); }
+
+function show(v) { ['home', 'exam', 'result'].forEach(x => $(x).hidden = x !== v); window.scrollTo(0, 0); }
+
+function runTimer() {
+  clearInterval(tick);
+  const upd = () => {
+    if (!S || S.done) return clearInterval(tick);
+    const left = Math.max(0, S.end - Date.now());
+    const m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+    $('timer').textContent = `${m}:${String(s).padStart(2, '0')}`;
+    $('timer').classList.toggle('low', left < 5 * 60000);
+    if (left <= 0) finish(true);
+  };
+  upd(); tick = setInterval(upd, 1000);
+}
+
+function renderQ() {
+  const bank = BANKS[S.bank], it = S.items[S.cur], q = bank.q[it.i];
+  const label = S.mode === 'review' ? 'Repaso de falladas' : MODES[S.mode].label;
+  $('exName').textContent = `${bank.name} · ${label}`;
+  $('qNum').textContent = `Pregunta ${S.cur + 1} de ${S.items.length} · ${bank.topics[q[0]]}`;
+  $('qText').textContent = q[1];
+  const locked = S.fb && it.pick !== null;
+  $('choices').innerHTML = it.order.map((o, k) =>
+    `<button type="button" data-o="${o}" aria-pressed="${it.pick === o}" ${locked ? 'disabled' : ''}><span class="l">${L[k]}</span><span>${esc(q[2 + o])}</span></button>`).join('');
+  const fb = $('fb');
+  if (locked) {
+    const ok = it.pick === 0;
+    fb.hidden = false;
+    fb.style.borderLeftColor = ok ? 'var(--ok)' : 'var(--bad)';
+    fb.innerHTML = `<p class="${ok ? 'y' : 'n'}">${ok ? 'Correcta' : 'Incorrecta'}</p>${ok ? '' : `<p>Correcta: <span class="y">${esc(q[2])}</span></p>`}<p>${esc(q[7])}</p><p class="k">Manual, apartado ${esc(q[6])}</p>`;
+  } else fb.hidden = true;
+  $('btnPrev').disabled = S.cur === 0;
+  $('btnNext').textContent = S.cur === S.items.length - 1 ? 'Revisar y entregar' : 'Siguiente';
+  $('btnFlag').textContent = it.flag ? 'Quitar marca' : 'Marcar para revisar';
+  const answered = S.items.filter(x => x.pick !== null).length;
+  $('progress').textContent = `${answered} de ${S.items.length} respondidas`;
+  $('qGrid').innerHTML = S.items.map((x, k) =>
+    `<button type="button" data-k="${k}" class="${x.pick !== null ? 'a' : ''} ${x.flag ? 'f' : ''} ${k === S.cur ? 'c' : ''}" aria-label="Pregunta ${k + 1}${x.pick !== null ? ', respondida' : ''}${x.flag ? ', marcada' : ''}">${k + 1}</button>`).join('');
+}
+
+function ask(title, text, yes, onYes) {
+  $('dlgT').textContent = title; $('dlgP').textContent = text; $('dlgYes').textContent = yes;
+  $('dlg').hidden = false; $('dlgYes').focus();
+  $('dlgYes').onclick = () => { $('dlg').hidden = true; onYes(); };
+  $('dlgNo').onclick = () => { $('dlg').hidden = true; };
+}
+
+function confirmSubmit() {
+  const blank = S.items.filter(x => x.pick === null).length;
+  const flagged = S.items.filter(x => x.flag).length;
+  const bits = [];
+  if (blank) bits.push(`${blank} sin responder`);
+  if (flagged) bits.push(`${flagged} marcadas para revisar`);
+  ask('¿Entregar el examen?', bits.length ? `Te quedan ${bits.join(' y ')}.` : 'Has respondido todas las preguntas.', 'Entregar', () => finish(false));
+}
+
+function finish(timeUp) {
+  clearInterval(tick);
+  const bank = BANKS[S.bank];
+  S.done = true; S.timeUp = timeUp; S.used = Math.min(S.mins * 60000, Date.now() - (S.end - S.mins * 60000));
+  const n = S.items.length;
+  const right = S.items.filter(x => x.pick === 0).length;
+  const wrong = S.items.filter(x => x.pick !== null && x.pick !== 0).length;
+  let raw = right - (S.pen ? wrong / 3 : 0);
+  const score = Math.max(0, raw) * 10 / n;
+  S.score = Math.round(score * 100) / 100; S.right = right; S.wrong = wrong;
+  if (S.mode !== 'review') {
+    const h = store.get('cfsim-df.hist', []);
+    h.unshift({ b: S.bank, m: S.mode, s: S.score, r: right, n, d: new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) });
+    store.set('cfsim-df.hist', h.slice(0, 30));
+  }
+  store.set('cfsim-df.last.' + S.bank, S.items.filter(x => x.pick !== 0).map(x => x.i));
+  $('dlg').hidden = true;
+  save(); show('result'); renderResult();
+}
+
+function fmt(n) { return n.toLocaleString('es-ES', { maximumFractionDigits: 2 }); }
+
+function renderResult() {
+  const bank = BANKS[S.bank], n = S.items.length;
+  const blank = n - S.right - S.wrong;
+  $('rCourse').textContent = `${bank.name} · ${S.mode === 'review' ? 'Repaso de falladas' : MODES[S.mode].label}${S.timeUp ? ' · tiempo agotado' : ''}`;
+  $('rScore').textContent = fmt(S.score);
+  const ok = S.score >= 5;
+  $('rPass').textContent = ok ? 'Aprobado' : 'Por debajo del 5';
+  $('rPass').className = 'pass ' + (ok ? 'y' : 'n');
+  $('rPass').style.color = '#fff';
+  const mins = Math.round(S.used / 60000);
+  $('rDetail').textContent = `${S.right} correctas, ${S.wrong} incorrectas, ${blank} en blanco · ${mins} min${S.pen ? ' · con penalización de 1/3' : ''}`;
+  const t = {};
+  S.items.forEach(x => { const k = bank.q[x.i][0]; (t[k] ||= { r: 0, n: 0 }).n++; if (x.pick === 0) t[k].r++; });
+  const rows = Object.keys(t).sort((a, b) => a - b).map(k => ({ k, ...t[k], p: t[k].r / t[k].n }));
+  const weak = rows.filter(r => r.n >= 2).sort((a, b) => a.p - b.p)[0];
+  $('rWeak').textContent = weak && weak.p < 0.7 ? `Donde más fallas: ${bank.topics[weak.k]}` : 'Resultado por tema';
+  $('rTopics').innerHTML = rows.map(r => `<div class="tr"><span>${esc(bank.topics[r.k])}</span><span class="trk"><i class="${r.p < .5 ? 'w' : ''}" style="width:${Math.round(r.p * 100)}%"></i></span><span>${r.r} / ${r.n}</span></div>`).join('');
+  $('btnRetryWrong').disabled = S.right === n;
+  renderReview('bad');
+}
+
+function renderReview(f) {
+  const bank = BANKS[S.bank];
+  [...$('rTabs').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
+  const list = S.items.map((x, k) => ({ x, k })).filter(o => f === 'all' || o.x.pick !== 0);
+  if (!list.length) { $('rList').innerHTML = '<p>No has fallado ninguna. Buen trabajo.</p>'; return; }
+  $('rList').innerHTML = list.map(({ x, k }) => {
+    const q = bank.q[x.i], ok = x.pick === 0, blank = x.pick === null;
+    const cls = ok ? 'it" style="border-left-color:var(--ok)' : blank ? 'it blank' : 'it';
+    return `<div class="${cls}"><div class="k">${k + 1} · ${esc(bank.topics[q[0]])}</div><h3>${esc(q[1])}</h3>` +
+      (blank ? '<p class="k">En blanco</p>' : ok ? '' : `<p>Tu respuesta: <span class="n">${esc(q[2 + x.pick])}</span></p>`) +
+      `<p>Correcta: <span class="y">${esc(q[2])}</span></p><p>${esc(q[7])}</p><p class="k">Manual, apartado ${esc(q[6])}</p></div>`;
+  }).join('');
+}
+
+function renderHome() {
+  const hist = store.get('cfsim-df.hist', []);
+  $('courses').innerHTML = Object.values(BANKS).map(b => {
+    const cnt = {}; b.q.forEach(q => cnt[q[0]] = (cnt[q[0]] || 0) + 1);
+    const h = hist.filter(x => x.b === b.id && x.m === 'exam');
+    const last = h[0], best = h.reduce((m, x) => Math.max(m, x.s), 0);
+    const wrong = store.get('cfsim-df.last.' + b.id, []);
+    return `<article class="course">
+      <div><div class="code">${esc(b.code)} · ${b.q.length} preguntas en el banco</div><h2>${esc(b.name)}</h2></div>
+      <ul class="tl">${Object.keys(b.topics).map(k => `<li><span>${esc(b.topics[k])}</span><span>${cnt[k] || 0}</span></li>`).join('')}</ul>
+      <div class="hist">${last ? `Último simulacro: <b>${fmt(last.s)}</b> (${esc(last.d)}) · mejor: <b>${fmt(best)}</b> · ${h.length} hechos` : 'Aún no has hecho ningún simulacro.'}</div>
+      <div class="btns">
+        <button class="b" type="button" data-b="${b.id}" data-m="exam">Simulacro · 40 en 60 min</button>
+        <button class="b alt" type="button" data-b="${b.id}" data-m="quick">Práctica · 15 en 20 min</button>
+        ${wrong.length ? `<button class="b alt" type="button" data-b="${b.id}" data-m="wrong">Repasar ${wrong.length} falladas</button>` : ''}
+      </div>
+    </article>`;
+  }).join('');
+}
+
+// events
+$('courses').addEventListener('click', e => {
+  const b = e.target.closest('button[data-b]'); if (!b) return;
+  if (b.dataset.m === 'wrong') start(b.dataset.b, 'quick', store.get('cfsim-df.last.' + b.dataset.b, []));
+  else start(b.dataset.b, b.dataset.m);
+});
+$('choices').addEventListener('click', e => {
+  const b = e.target.closest('button[data-o]'); if (!b || S.done) return;
+  const it = S.items[S.cur], o = +b.dataset.o;
+  it.pick = it.pick === o && !S.fb ? null : o;
+  save(); renderQ();
+});
+$('qGrid').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; S.cur = +b.dataset.k; save(); renderQ(); });
+$('btnPrev').onclick = () => { if (S.cur > 0) { S.cur--; save(); renderQ(); } };
+$('btnNext').onclick = () => { if (S.cur < S.items.length - 1) { S.cur++; save(); renderQ(); window.scrollTo(0, 0); } else confirmSubmit(); };
+$('btnFlag').onclick = () => { const it = S.items[S.cur]; it.flag = !it.flag; save(); renderQ(); };
+$('btnSubmit').onclick = confirmSubmit;
+$('btnQuit').onclick = () => ask('¿Salir del simulacro?', 'Se perderán las respuestas de este intento.', 'Salir', () => { clearInterval(tick); S = null; store.set('cfsim-df.cur', null); renderHome(); show('home'); });
+$('btnHome').onclick = () => { S = null; store.set('cfsim-df.cur', null); renderHome(); show('home'); };
+$('btnAgain').onclick = () => start(S.bank, S.mode === 'review' ? 'exam' : S.mode);
+$('btnRetryWrong').onclick = () => start(S.bank, 'quick', S.items.filter(x => x.pick !== 0).map(x => x.i));
+$('rTabs').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (b) renderReview(b.dataset.f); });
+document.addEventListener('keydown', e => {
+  if ($('exam').hidden || !$('dlg').hidden || !S || S.done || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toUpperCase();
+  if ('ABCD'.includes(k) && k.length === 1) { const btn = $('choices').children[L.indexOf(k)]; if (btn && !btn.disabled) btn.click(); }
+  else if (e.key === 'ArrowRight') $('btnNext').click();
+  else if (e.key === 'ArrowLeft') $('btnPrev').click();
+});
+['optPen', 'optFb'].forEach(id => {
+  $(id).checked = store.get('cfsim-df.' + id, false);
+  $(id).addEventListener('change', () => store.set('cfsim-df.' + id, $(id).checked));
+});
+
+// boot: resume a session in progress (after reload or a new version)
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+const boot = data => {
+  const saved = (data && data.items) ? data : store.get('cfsim-df.cur', null);
+  renderHome();
+  if (saved && saved.items && BANKS[saved.bank]) {
+    S = saved;
+    if (S.done) { show('result'); renderResult(); }
+    else { show('exam'); renderQ(); runTimer(); }
+  } else show('home');
+};
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+}
+</script>
+</body>
+</html>
